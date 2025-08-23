@@ -37,9 +37,25 @@ export const sendMessage = async (req, res) => {
         const {id: receiverId} = req.params;
         const senderId = req.user._id;
 
-        //continue here
+        let imageUrl;
+        if(image){
+            const uploadResponse = await cloudinary.uploader.upload(image);
+            imageUrl = uploadResponse.secure_url;
+        }
+        const newMessage = new Message({
+            senderId,
+            receiverId,
+            text,
+            image: imageUrl
+        });
+
+        await newMessage.save();
+
+        //todo build realtime functionality
+        return res.status(201).json(newMessage);
 
     } catch(error){
-
+        console.error("Error sending message: ", error.message);
+        return res.status(500).json({message: "Internal Server Error"});
     }
 }
